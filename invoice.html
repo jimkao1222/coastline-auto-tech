@@ -147,6 +147,7 @@
       <div class="doc-meta">
         <div><span class="k">Invoice No.</span><span class="v"><input id="invNo" /></span></div>
         <div><span class="k">Date</span><span class="v"><input id="invDate" type="date" /></span></div>
+        <div><span class="k">Rego</span><span class="v"><input id="vRego" data-field="rego" style="text-transform:uppercase;width:55%" /> <input id="vState" data-field="rego_state" maxlength="3" style="text-transform:uppercase;width:30%" /></span></div>
         <div><span class="k">Vehicle</span><span class="v"><input id="vVehicle" data-field="vehicle" /></span></div>
         <div><span class="k">VIN</span><span class="v"><input id="vVin" data-field="vin" /></span></div>
         <div><span class="k">Kms</span><span class="v"><input id="vKms" data-field="kms" type="number" /></span></div>
@@ -236,7 +237,7 @@
 
     const { data: wo, error } = await supabase
       .from('work_orders')
-      .select('*, customers(id, name, address), vehicles(id, vehicle, vin, kms)')
+      .select('*, customers(id, name, address), vehicles(id, rego, rego_state, vehicle, vin, kms)')
       .eq('id', workOrderId)
       .single();
 
@@ -247,6 +248,8 @@
     document.getElementById('custName').textContent = wo.customers?.name ?? 'Unknown';
     document.getElementById('custAddr').textContent = wo.customers?.address ?? '';
 
+    document.getElementById('vRego').value = wo.vehicles?.rego ?? '';
+    document.getElementById('vState').value = wo.vehicles?.rego_state ?? 'QLD';
     document.getElementById('vVehicle').value = wo.vehicles?.vehicle ?? '';
     document.getElementById('vVin').value = wo.vehicles?.vin ?? '';
     document.getElementById('vKms').value = wo.vehicles?.kms ?? '';
@@ -270,15 +273,16 @@
   }
 
   function bindVehicleAutosave() {
-    ['vVehicle','vVin','vKms'].forEach(id => {
+    ['vRego','vState','vVehicle','vVin','vKms'].forEach(id => {
       const el = document.getElementById(id);
       el.dataset.original = el.value;
       el.addEventListener('blur', async () => {
         if (!currentVehicleId) return;
         if (el.value === el.dataset.original) return;
         const field = el.dataset.field;
-        const value = field === 'kms' ? (el.value ? parseInt(el.value, 10) : null) : (el.value || null);
-        const { error } = await supabase.from('vehicles').update({ [field]: value }).eq('id', currentVehicleId);
+        const value = field === 'kms' ? (el.value ? parseInt(el.value, 10) : null) : (field === 'rego' || field === 'rego_state' ? (el.value || (field === 'rego_state' ? 'QLD' : null)) : (el.value || null));
+        if ((field === 'rego' || field === 'rego_state') && value) { el.value = value.toUpperCase(); }
+        const { error } = await supabase.from('vehicles').update({ [field]: (field === 'rego' || field === 'rego_state') && value ? value.toUpperCase() : value }).eq('id', currentVehicleId);
         el.classList.remove('saved','save-err');
         if (error) {
           el.classList.add('save-err');
