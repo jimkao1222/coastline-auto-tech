@@ -117,8 +117,6 @@
       <button data-tab="parts">Parts</button>
       <button data-tab="services">Services</button>
       <button data-tab="rates">Hourly rates</button>
-      <button data-tab="rules">Service intervals</button>
-      <button data-tab="sheets">Spec sheets</button>
     </div>
 
     <div class="panel active" id="panel-customers">
@@ -235,47 +233,6 @@
         </div>
       </div>
     </div>
-    <div class="panel" id="panel-rules">
-      <div class="card">
-        <div class="card-head"><h3>Service intervals</h3></div>
-        <p class="empty" style="padding-bottom:0">The Service helper on each work order uses these to suggest items. Leave km or months blank if it doesn't apply. "Uses spec" fills the item from the vehicle's spec sheet (e.g. the oil filter number).</p>
-        <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>Item</th><th class="num">Every km</th><th class="num">Every months</th><th>Uses spec</th><th>Default part</th><th class="num">Default price ($)</th><th>Notes</th><th>On</th><th></th></tr></thead>
-          <tbody id="rulesBody"></tbody>
-        </table>
-        </div>
-        <div class="add-form">
-          <h3 style="font-size:13px;margin:0 0 12px">Add new interval</h3>
-          <div class="row3">
-            <label>Item<input id="ru_name" placeholder="e.g. Brake fluid" /></label>
-            <label>Every km<input id="ru_km" type="number" step="1000" /></label>
-            <label>Every months<input id="ru_months" type="number" step="1" /></label>
-          </div>
-          <div class="row3">
-            <label>Uses spec<select id="ru_spec"></select></label>
-            <label>Default part<select id="ru_part"></select></label>
-            <label>Default price ($)<input id="ru_price" type="number" step="0.01" /></label>
-          </div>
-          <label>Notes<input id="ru_notes" /></label>
-          <button class="btn-primary" id="ru_save">Add interval</button>
-          <div class="msg" id="ru_msg"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel" id="panel-sheets">
-      <div class="card">
-        <div class="card-head"><h3>Spec sheets</h3></div>
-        <p class="empty" style="padding-bottom:0">One sheet per model and engine, shared by every vehicle linked to it. You can also add and link sheets from the Service helper on a work order.</p>
-        <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>Make</th><th>Model</th><th>Years</th><th>Engine</th><th>Oil</th><th class="num">Litres</th><th>Oil filter</th><th>Air</th><th>Cabin</th><th>Fuel</th><th>Plugs</th><th>Status</th><th>Vehicles</th><th></th></tr></thead>
-          <tbody id="sheetsBody"></tbody>
-        </table>
-        </div>
-      </div>
-    </div>
   </main>
 </div>
 
@@ -312,7 +269,7 @@
     if (session) {
       loginScreen.style.display = 'none';
       appShell.style.display = 'block';
-      loadParts(); loadServices(); loadRates(); loadCustomers(); loadVehicles(); loadRules(); loadSheets();
+      loadParts(); loadServices(); loadRates(); loadCustomers(); loadVehicles();
     } else {
       loginScreen.style.display = 'block';
       appShell.style.display = 'none';
@@ -345,9 +302,7 @@
         if (raw === td.dataset.original) return;
 
         let value = raw;
-        if (td.dataset.type === 'number' && raw === '' && td.dataset.nullable) {
-          value = null;
-        } else if (td.dataset.type === 'number') {
+        if (td.dataset.type === 'number') {
           const n = parseFloat(raw);
           if (isNaN(n)) { td.textContent = td.dataset.original; return; }
           value = n;
@@ -367,7 +322,7 @@
           return;
         }
 
-        td.dataset.original = (td.dataset.type === 'number' && value !== null) ? Number(value).toString() : (value ?? '');
+        td.dataset.original = (td.dataset.type === 'number') ? Number(value).toString() : (value ?? '');
         td.classList.add('saved');
         setTimeout(() => td.classList.remove('saved'), 900);
       });
@@ -604,105 +559,6 @@
     document.getElementById('r_rate').value = '';
     loadRates();
   });
-
-  // ================= SERVICE INTERVALS =================
-  const escS = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const SPEC_FIELDS = [['', '—'], ['oil','Oil grade + litres'], ['oil_filter','Oil filter'], ['air_filter','Air filter'], ['cabin_filter','Cabin filter'], ['fuel_filter','Fuel filter'], ['spark_plugs','Spark plugs']];
-
-  async function loadRules() {
-    const [{ data: rules }, { data: parts }] = await Promise.all([
-      supabase.from('service_rules').select('*').order('sort_order').order('id'),
-      supabase.from('parts_inventory').select('id, part_name').order('part_name')
-    ]);
-    const partOpts = sel => '<option value="">—</option>' + (parts || []).map(p => `<option value="${p.id}" ${p.id == sel ? 'selected' : ''}>${escS(p.part_name)}</option>`).join('');
-    const specOpts = sel => SPEC_FIELDS.map(([v, l]) => `<option value="${v}" ${(sel ?? '') === v ? 'selected' : ''}>${l}</option>`).join('');
-    document.getElementById('ru_spec').innerHTML = specOpts('');
-    document.getElementById('ru_part').innerHTML = partOpts('');
-
-    const body = document.getElementById('rulesBody');
-    body.innerHTML = (rules || []).map(r => `
-      <tr>
-        <td class="editable" contenteditable="true" data-table="service_rules" data-id="${r.id}" data-field="name" data-type="text">${escS(r.name)}</td>
-        <td class="num editable" contenteditable="true" data-table="service_rules" data-id="${r.id}" data-field="interval_km" data-type="number" data-nullable="1">${r.interval_km ?? ''}</td>
-        <td class="num editable" contenteditable="true" data-table="service_rules" data-id="${r.id}" data-field="interval_months" data-type="number" data-nullable="1">${r.interval_months ?? ''}</td>
-        <td><select data-rule="${r.id}" data-field="spec_field" style="margin:0">${specOpts(r.spec_field)}</select></td>
-        <td><select data-rule="${r.id}" data-field="default_part_id" style="margin:0">${partOpts(r.default_part_id)}</select></td>
-        <td class="num editable" contenteditable="true" data-table="service_rules" data-id="${r.id}" data-field="default_price" data-type="number" data-nullable="1">${r.default_price ?? ''}</td>
-        <td class="editable" contenteditable="true" data-table="service_rules" data-id="${r.id}" data-field="notes" data-type="text">${escS(r.notes)}</td>
-        <td><input type="checkbox" data-rule="${r.id}" data-field="is_active" ${r.is_active ? 'checked' : ''} style="width:auto;margin:0" /></td>
-        <td><button class="del-btn" data-del="${r.id}">Delete</button></td>
-      </tr>`).join('') || '<tr><td colspan="9" style="color:var(--ink-soft)">No service intervals yet.</td></tr>';
-
-    bindEditableCells(body);
-    body.querySelectorAll('select[data-rule], input[data-rule]').forEach(el => el.addEventListener('change', async () => {
-      let value = el.type === 'checkbox' ? el.checked : (el.value || null);
-      const patch = { [el.dataset.field]: value };
-      if (el.dataset.field === 'spec_field') patch.qty_from_oil_litres = value === 'oil';
-      const { error } = await supabase.from('service_rules').update(patch).eq('id', el.dataset.rule);
-      if (error) { alert("Couldn't save: " + error.message); loadRules(); }
-    }));
-    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this service interval? Items already on jobs stay, but stop counting toward it.')) return;
-      await supabase.from('service_rules').delete().eq('id', b.dataset.del);
-      loadRules();
-    }));
-  }
-
-  document.getElementById('ru_save').addEventListener('click', async () => {
-    const msg = document.getElementById('ru_msg'); msg.className = 'msg';
-    const num = id => { const v = document.getElementById(id).value; return v === '' ? null : Number(v); };
-    const spec = document.getElementById('ru_spec').value || null;
-    const payload = {
-      name: document.getElementById('ru_name').value.trim(),
-      interval_km: num('ru_km'), interval_months: num('ru_months'),
-      spec_field: spec, qty_from_oil_litres: spec === 'oil',
-      default_part_id: document.getElementById('ru_part').value || null,
-      default_price: num('ru_price'),
-      notes: document.getElementById('ru_notes').value.trim() || null
-    };
-    if (!payload.name) { showMsg(msg, 'Item name is required.', false); return; }
-    if (!payload.interval_km && !payload.interval_months) { showMsg(msg, 'Give km, months, or both.', false); return; }
-    const { error } = await supabase.from('service_rules').insert(payload);
-    if (error) { showMsg(msg, error.message, false); return; }
-    showMsg(msg, 'Interval added.', true);
-    ['ru_name','ru_km','ru_months','ru_price','ru_notes'].forEach(id => document.getElementById(id).value = '');
-    loadRules();
-  });
-
-  // ================= SPEC SHEETS =================
-  async function loadSheets() {
-    const [{ data: sheets }, { data: vehs }] = await Promise.all([
-      supabase.from('service_spec_sheets').select('*').order('make').order('model'),
-      supabase.from('vehicles').select('rego, spec_sheet_id').not('spec_sheet_id', 'is', null)
-    ]);
-    const byId = {};
-    (vehs || []).forEach(v => { (byId[v.spec_sheet_id] ||= []).push(v.rego); });
-    const cell = (s, f, type = 'text') => `<td class="${type === 'number' ? 'num ' : ''}editable" contenteditable="true" data-table="service_spec_sheets" data-id="${s.id}" data-field="${f}" data-type="${type}" ${type === 'number' ? 'data-nullable="1"' : ''}>${escS(s[f])}</td>`;
-    const body = document.getElementById('sheetsBody');
-    body.innerHTML = (sheets || []).map(s => `
-      <tr>
-        ${cell(s,'make')}${cell(s,'model')}${cell(s,'years')}${cell(s,'engine')}${cell(s,'oil_grades')}${cell(s,'oil_capacity_l','number')}
-        ${cell(s,'oil_filter')}${cell(s,'air_filter')}${cell(s,'cabin_filter')}${cell(s,'fuel_filter')}${cell(s,'spark_plugs')}
-        <td><select data-sheet="${s.id}" style="margin:0">
-          <option value="draft" ${s.status === 'draft' ? 'selected' : ''}>Draft</option>
-          <option value="ai_draft" ${s.status === 'ai_draft' ? 'selected' : ''}>AI draft</option>
-          <option value="confirmed" ${s.status === 'confirmed' ? 'selected' : ''}>Checked</option>
-        </select></td>
-        <td>${escS((byId[s.id] || []).join(', ')) || '—'}</td>
-        <td><button class="del-btn" data-del="${s.id}">Delete</button></td>
-      </tr>`).join('') || '<tr><td colspan="14" style="color:var(--ink-soft)">No spec sheets yet.</td></tr>';
-
-    bindEditableCells(body);
-    body.querySelectorAll('select[data-sheet]').forEach(el => el.addEventListener('change', async () => {
-      const { error } = await supabase.from('service_spec_sheets').update({ status: el.value, updated_at: new Date().toISOString() }).eq('id', el.dataset.sheet);
-      if (error) { alert("Couldn't save: " + error.message); loadSheets(); }
-    }));
-    body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm('Delete this spec sheet? Linked vehicles will have no sheet until you link another.')) return;
-      await supabase.from('service_spec_sheets').delete().eq('id', b.dataset.del);
-      loadSheets();
-    }));
-  }
 </script>
 
 </body>
