@@ -74,6 +74,34 @@
   .specs-row textarea.save-err{background:rgba(226,114,107,.1);}
   .specs-note{font-size:11.5px;color:var(--ink-soft);margin-top:6px;}
 
+  .helper{border-bottom:1px solid var(--border);padding:4px 0 18px;}
+  .helper .section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .helper .section-title a{font-size:11.5px;text-transform:none;letter-spacing:0;color:var(--blue);font-weight:500;}
+  .helper-block{padding:0 24px 14px;}
+  .helper-block h4{font-size:12.5px;font-weight:600;color:var(--ink);margin:6px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .helper .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;}
+  .helper .grid3 label, .helper .grid2 label{margin:0;}
+  .helper .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;}
+  .helper input, .helper select{font-size:13px;padding:7px 9px;}
+  .badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+  .badge.ok{background:rgba(76,175,125,.15);color:var(--green);}
+  .badge.draft{background:rgba(217,164,65,.18);color:var(--amber);}
+  .badge.due{background:rgba(226,114,107,.15);color:var(--red);}
+  .badge.soon{background:rgba(217,164,65,.18);color:var(--amber);}
+  .badge.none{background:#2E2E2E;color:var(--ink-soft);}
+  .badge.on{background:rgba(201,162,39,.15);color:var(--blue);}
+  .helper-note{font-size:11.5px;color:var(--ink-soft);margin:4px 0 10px;}
+  .helper-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;}
+  .helper table td, .helper table th{padding:8px 8px;}
+  .helper table td:first-child, .helper table th:first-child{padding-left:24px;}
+  .helper table td:last-child, .helper table th:last-child{padding-right:24px;}
+  .helper table select{min-width:140px;}
+  .helper table input.qty{width:60px;text-align:right;}
+  .helper table input.price{width:84px;text-align:right;}
+  .helper .sugg-name input{font-weight:500;}
+  .helper .sugg-sub{font-size:11.5px;color:var(--ink-soft);margin-top:3px;}
+  .helper .table-wrap{overflow-x:auto;}
+  @media (max-width:700px){ .helper .grid3, .helper .grid2{grid-template-columns:1fr;} }
   .time-row{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;}
   .time-row label{margin:0;max-width:220px;}
   .time-row .time-group{display:flex;gap:6px;align-items:flex-end;}
@@ -104,7 +132,7 @@
 
   @media print{
     body{background:#fff;color:#000;}
-    .sidebar, #loginScreen, .add-form, .status-row, .kms-row, .specs-row, .time-row, .rm, .no-print{display:none !important;}
+    .sidebar, #loginScreen, .add-form, .status-row, .kms-row, .specs-row, .time-row, .helper, .rm, .no-print{display:none !important;}
     main{margin-left:0;padding:0;max-width:none;}
     .card{border:1px solid #ccc;}
     .docket-head b, .docket-head .meta, .docket-head .meta .wo, .section-title, td, th, .sum-row.total{color:#000 !important;}
@@ -163,8 +191,69 @@
         <div class="msg" id="kmsMsg" style="margin-top:0"></div>
       </div>
 
+      <div class="helper no-print" id="helper">
+        <p class="section-title"><span>Service helper</span><a href="https://rycofilters.com.au/" target="_blank" rel="noopener">Look up filters on Ryco (by rego or VIN) ↗</a></p>
+
+        <div class="helper-block">
+          <h4>Vehicle</h4>
+          <div class="grid3">
+            <label>Vehicle<input id="hVehicle" /></label>
+            <label>Engine<input id="hEngine" placeholder="e.g. 2.0 petrol, MR20DE" /></label>
+            <label>VIN<input id="hVin" style="text-transform:uppercase" /></label>
+          </div>
+        </div>
+
+        <div class="helper-block">
+          <h4>Service materials <span class="badge" id="hSpecBadge"></span> <span class="sugg-sub" id="hSpecShared"></span></h4>
+          <div id="hNoSheet" style="display:none">
+            <div class="helper-note">No spec sheet for this vehicle yet. Use one that another car of the same model already has, or fill in a new one below.</div>
+            <div class="grid2">
+              <label>Use an existing spec sheet<select id="hSheetPick"></select></label>
+              <div style="display:flex;align-items:flex-end"><button type="button" class="btn-ghost" id="hLinkSheetBtn">Use this sheet</button></div>
+            </div>
+          </div>
+          <div class="grid3" style="margin-top:10px">
+            <label>Make<input id="sMake" /></label>
+            <label>Model<input id="sModel" /></label>
+            <label>Years<input id="sYears" placeholder="e.g. 2014-2018" /></label>
+            <label>Engine<input id="sEngine" /></label>
+            <label>Oil grade(s)<input id="sOil" placeholder="e.g. 0W20 / 5W30" /></label>
+            <label>Oil capacity, litres<input id="sOilL" type="number" step="0.1" /></label>
+            <label>Oil filter<input id="sOilF" placeholder="e.g. Z547" /></label>
+            <label>Air filter<input id="sAirF" /></label>
+            <label>Cabin filter<input id="sCabinF" /></label>
+            <label>Fuel filter<input id="sFuelF" /></label>
+            <label>Spark plugs<input id="sPlugs" /></label>
+            <label>Notes<input id="sNotes" /></label>
+          </div>
+          <div class="helper-actions">
+            <button type="button" class="btn-primary" id="hConfirmSheetBtn">Save &amp; mark checked</button>
+            <button type="button" class="btn-ghost" id="hSaveSheetBtn">Save as draft</button>
+            <button type="button" class="btn-ghost" id="hUnlinkSheetBtn" style="display:none">Use a different sheet</button>
+          </div>
+          <div class="msg" id="hSheetMsg"></div>
+        </div>
+
+        <div class="helper-block" style="padding-bottom:0">
+          <h4>Suggested for this visit <span class="sugg-sub" id="hKmNote"></span></h4>
+          <div class="helper-note">Based on your service intervals (Settings → Service intervals). Only items added from this helper count as done, so services before today show as "No record".</div>
+        </div>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Item</th><th>Status</th><th>Part from stock</th><th class="num">Qty</th><th class="num">Price ($)</th></tr></thead>
+          <tbody id="hSuggBody"></tbody>
+        </table>
+        </div>
+        <div class="helper-block">
+          <div class="helper-actions">
+            <button type="button" class="btn-primary" id="hAddBtn">Add ticked items to job</button>
+          </div>
+          <div class="msg" id="hAddMsg"></div>
+        </div>
+      </div>
+
       <div class="specs-row no-print">
-        <label>Service specs for this vehicle <span style="opacity:.6;font-weight:400">(oil type &amp; capacity, filter numbers, etc. — look up once, saved for next time)</span>
+        <label>Old free-text specs <span style="opacity:.6;font-weight:400">(kept as before; the Service helper above is the new place for specs)</span>
           <textarea id="serviceSpecs" placeholder="e.g. Engine oil: 5W-30, 4.2L · Oil filter: Z123 · Air filter: A456 · Cabin filter: C789"></textarea>
         </label>
         <div class="msg" id="specsMsg" style="margin-top:6px"></div>
@@ -289,6 +378,7 @@
   let partsCache = [];
   let ratesCache = [];
   let currentVehicleId = null;
+  let helperReady = false;
 
   supabase.auth.onAuthStateChange((_e, session) => {
     if (session) {
@@ -319,7 +409,7 @@
   async function loadWorkOrder() {
     const { data: wo, error } = await supabase
       .from('work_orders')
-      .select('*, customers(name, phone), vehicles(id, rego, rego_state, vehicle, kms, service_specs)')
+      .select('*, customers(name, phone), vehicles(id, rego, rego_state, vehicle, kms, service_specs, vin, engine, spec_sheet_id)')
       .eq('id', workOrderId)
       .single();
 
@@ -367,6 +457,7 @@
         await supabase.from('vehicles').update({ kms: newKms }).eq('id', currentVehicleId);
       }
       kmsInput.dataset.original = kmsInput.value;
+      if (helperReady) renderSuggestions();
       kmsInput.classList.add('saved');
       setTimeout(()=>kmsInput.classList.remove('saved'),900);
     });
@@ -418,6 +509,7 @@
     document.getElementById('quoteLink').href = `quote.html?id=${workOrderId}`;
 
     await loadItems();
+    await initHelper(wo);
   }
 
   async function loadPartsDropdown() {
@@ -530,6 +622,262 @@
     profitEl.textContent = `$${profit.toFixed(2)} (${margin}% margin)`;
     profitEl.classList.remove('good','bad');
     profitEl.classList.add(profit >= 0 ? 'good' : 'bad');
+    if (helperReady) await loadHelperHistory();
+  }
+
+  // ================= SERVICE HELPER =================
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SHEET_FIELDS = { sMake:'make', sModel:'model', sYears:'years', sEngine:'engine', sOil:'oil_grades', sOilL:'oil_capacity_l',
+    sOilF:'oil_filter', sAirF:'air_filter', sCabinF:'cabin_filter', sFuelF:'fuel_filter', sPlugs:'spark_plugs', sNotes:'notes' };
+  const SPEC_LABEL = { oil:'oil_grades', oil_filter:'oil_filter', air_filter:'air_filter', cabin_filter:'cabin_filter', fuel_filter:'fuel_filter', spark_plugs:'spark_plugs' };
+
+  function hMsg(id, text, ok) {
+    const el = document.getElementById(id);
+    el.textContent = text; el.className = 'msg show ' + (ok ? 'ok' : 'err');
+    if (ok) setTimeout(() => { el.className = 'msg'; }, 2500);
+  }
+
+  // Pure helpers (kept free of the page so they are easy to check)
+  function monthsBetween(fromIso, to) {
+    const a = new Date(fromIso), b = to;
+    return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) - (b.getDate() < a.getDate() ? 1 : 0);
+  }
+  function ruleStatus(rule, last, curKm, today) {
+    // last: { km, date } or null. Returns { code, text }
+    if (!last) return { code: 'none', text: 'No record' };
+    let due = false, soon = false; const bits = [];
+    if (rule.interval_km && last.km != null) {
+      const next = last.km + rule.interval_km;
+      bits.push(`next at ${next.toLocaleString()} km`);
+      if (curKm != null) { if (curKm >= next) due = true; else if (next - curKm <= 1000) soon = true; }
+    }
+    if (rule.interval_months && last.date) {
+      const m = monthsBetween(last.date, today);
+      if (m >= rule.interval_months) due = true; else if (rule.interval_months - m <= 1) soon = true;
+      bits.push(`${m} mo since`);
+    }
+    const lastTxt = `Last ${last.km != null ? last.km.toLocaleString() + ' km' : ''}${last.km != null && last.date ? ', ' : ''}${last.date ? new Date(last.date).toLocaleDateString('en-AU') : ''}`;
+    if (due) return { code: 'due', text: `Due · ${lastTxt}` };
+    if (soon) return { code: 'soon', text: `Due soon · ${bits[0] ?? ''}` };
+    return { code: 'ok', text: `OK · ${bits.join(' · ') || lastTxt}` };
+  }
+  function norm(s) { return String(s ?? '').toUpperCase().replace(/[\s\-]/g, ''); }
+  function pickPart(rule, sheet, parts) {
+    const specVal = sheet && rule.spec_field ? sheet[SPEC_LABEL[rule.spec_field]] : null;
+    if (specVal) {
+      const tokens = String(specVal).split(/[\/,()\s]+/).map(norm).filter(t => t.length >= 3);
+      for (const t of tokens) {
+        const hit = parts.find(p => norm(p.part_code) === t || norm(p.part_name).includes(t));
+        if (hit) return hit;
+      }
+    }
+    return parts.find(p => p.id == rule.default_part_id) ?? null;
+  }
+  function defaultQty(rule, sheet) {
+    if (rule.qty_from_oil_litres && sheet?.oil_capacity_l) return Math.ceil(Number(sheet.oil_capacity_l));
+    return 1;
+  }
+  function itemDescription(rule, sheet) {
+    const specVal = sheet && rule.spec_field ? sheet[SPEC_LABEL[rule.spec_field]] : null;
+    if (rule.spec_field === 'oil' && specVal) {
+      const first = String(specVal).split(/[\/,(]/)[0].trim();
+      return `${rule.name} ${first}`.trim();
+    }
+    return specVal ? `${rule.name} ${specVal}` : rule.name;
+  }
+  window.__serviceHelperTest = { ruleStatus, pickPart, defaultQty, itemDescription, monthsBetween };
+
+  let hVehicle = null, hSheet = null, hRules = [], hLast = {}, hOnJob = new Set();
+
+  async function initHelper(wo) {
+    hVehicle = wo.vehicles ?? null;
+    if (!hVehicle) { document.getElementById('helper').style.display = 'none'; return; }
+
+    const vIn = document.getElementById('hVehicle'), eIn = document.getElementById('hEngine'), vinIn = document.getElementById('hVin');
+    vIn.value = hVehicle.vehicle ?? ''; eIn.value = hVehicle.engine ?? ''; vinIn.value = hVehicle.vin ?? '';
+    [[vIn,'vehicle'],[eIn,'engine'],[vinIn,'vin']].forEach(([el, field]) => {
+      el.dataset.original = el.value;
+      el.addEventListener('blur', async () => {
+        let val = el.value.trim(); if (field === 'vin') val = val.toUpperCase();
+        if (val === el.dataset.original) return;
+        if (field === 'vehicle' && !val) { el.value = el.dataset.original; return; }
+        const { error } = await supabase.from('vehicles').update({ [field]: val || null }).eq('id', hVehicle.id);
+        if (error) { el.classList.add('save-err'); setTimeout(()=>el.classList.remove('save-err'),1200); el.value = el.dataset.original; return; }
+        el.value = val; el.dataset.original = val; hVehicle[field] = val || null;
+        el.classList.add('saved'); setTimeout(()=>el.classList.remove('saved'),900);
+      });
+    });
+
+    document.getElementById('hConfirmSheetBtn').onclick = () => saveSheet('confirmed');
+    document.getElementById('hSaveSheetBtn').onclick = () => saveSheet('draft');
+    document.getElementById('hLinkSheetBtn').onclick = linkPickedSheet;
+    document.getElementById('hUnlinkSheetBtn').onclick = async () => {
+      if (!confirm('Unlink this spec sheet from this vehicle? The sheet itself is kept.')) return;
+      const { error } = await supabase.from('vehicles').update({ spec_sheet_id: null }).eq('id', hVehicle.id);
+      if (error) { hMsg('hSheetMsg', "Couldn't unlink: " + error.message, false); return; }
+      hVehicle.spec_sheet_id = null; await loadSheet();
+    };
+    document.getElementById('hAddBtn').onclick = addTickedToJob;
+
+    const { data: rules } = await supabase.from('service_rules').select('*').eq('is_active', true).order('sort_order').order('id');
+    hRules = rules || [];
+    await loadSheet();
+    helperReady = true;
+    await loadHelperHistory();
+  }
+
+  function guessFromVehicleText() {
+    const t = (hVehicle.vehicle ?? '').trim();
+    const m = t.match(/^(\d{4})\s+(\S+)\s*(\S*)/);
+    if (!m) return {};
+    const cap = s => s ? s.charAt(0) + s.slice(1).toLowerCase() : '';
+    return { years: m[1], make: cap(m[2]), model: cap(m[3]) };
+  }
+
+  async function loadSheet() {
+    hSheet = null;
+    if (hVehicle.spec_sheet_id) {
+      const { data } = await supabase.from('service_spec_sheets').select('*').eq('id', hVehicle.spec_sheet_id).single();
+      hSheet = data ?? null;
+    }
+    const badge = document.getElementById('hSpecBadge');
+    const shared = document.getElementById('hSpecShared');
+    document.getElementById('hNoSheet').style.display = hSheet ? 'none' : 'block';
+    document.getElementById('hUnlinkSheetBtn').style.display = hSheet ? 'inline-block' : 'none';
+    shared.textContent = '';
+
+    const src = hSheet ?? { ...guessFromVehicleText(), engine: hVehicle.engine ?? '' };
+    Object.entries(SHEET_FIELDS).forEach(([id, f]) => { document.getElementById(id).value = src[f] ?? ''; });
+
+    if (hSheet) {
+      badge.textContent = hSheet.status === 'confirmed' ? 'Checked' : (hSheet.status === 'ai_draft' ? 'AI draft, please check' : 'Draft, please check');
+      badge.className = 'badge ' + (hSheet.status === 'confirmed' ? 'ok' : 'draft');
+      const { count } = await supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('spec_sheet_id', hSheet.id);
+      if (count > 1) shared.textContent = `Shared by ${count} vehicles; changes apply to all of them.`;
+    } else {
+      badge.textContent = 'Not set'; badge.className = 'badge none';
+      const { data: sheets } = await supabase.from('service_spec_sheets').select('id, make, model, years, engine, oil_capacity_l').order('make').order('model');
+      const g = guessFromVehicleText();
+      const list = (sheets || []).map(s => ({ s, score: (g.make && norm(s.make) === norm(g.make) ? 2 : 0) + (g.model && norm(s.model) === norm(g.model) ? 3 : 0) }))
+        .sort((a, b) => b.score - a.score);
+      document.getElementById('hSheetPick').innerHTML = '<option value="">— choose —</option>' + list.map(({ s }) =>
+        `<option value="${s.id}">${esc([s.make, s.model, s.years, s.engine].filter(Boolean).join(' ') || 'Sheet #' + s.id)}${s.oil_capacity_l ? ' · ' + esc(s.oil_capacity_l) + ' L' : ''}</option>`).join('');
+    }
+  }
+
+  async function saveSheet(status) {
+    const payload = { status, updated_at: new Date().toISOString() };
+    Object.entries(SHEET_FIELDS).forEach(([id, f]) => {
+      const raw = document.getElementById(id).value.trim();
+      payload[f] = f === 'oil_capacity_l' ? (raw === '' ? null : Number(raw)) : (raw || null);
+    });
+    if (payload.oil_capacity_l != null && isNaN(payload.oil_capacity_l)) { hMsg('hSheetMsg', 'Oil capacity must be a number.', false); return; }
+    if (hSheet) {
+      const { error } = await supabase.from('service_spec_sheets').update(payload).eq('id', hSheet.id);
+      if (error) { hMsg('hSheetMsg', "Couldn't save: " + error.message, false); return; }
+    } else {
+      const { data, error } = await supabase.from('service_spec_sheets').insert(payload).select('id').single();
+      if (error) { hMsg('hSheetMsg', "Couldn't save: " + error.message, false); return; }
+      const { error: lErr } = await supabase.from('vehicles').update({ spec_sheet_id: data.id }).eq('id', hVehicle.id);
+      if (lErr) { hMsg('hSheetMsg', "Saved the sheet but couldn't link it: " + lErr.message, false); return; }
+      hVehicle.spec_sheet_id = data.id;
+    }
+    await loadSheet();
+    hMsg('hSheetMsg', status === 'confirmed' ? 'Saved and marked as checked.' : 'Saved as draft.', true);
+    renderSuggestions();
+  }
+
+  async function linkPickedSheet() {
+    const id = document.getElementById('hSheetPick').value;
+    if (!id) { hMsg('hSheetMsg', 'Choose a sheet first.', false); return; }
+    const { error } = await supabase.from('vehicles').update({ spec_sheet_id: id }).eq('id', hVehicle.id);
+    if (error) { hMsg('hSheetMsg', "Couldn't link: " + error.message, false); return; }
+    hVehicle.spec_sheet_id = Number(id);
+    await loadSheet();
+    hMsg('hSheetMsg', 'Sheet linked.', true);
+    renderSuggestions();
+  }
+
+  async function loadHelperHistory() {
+    if (!hVehicle) return;
+    const { data } = await supabase.from('work_order_items')
+      .select('service_rule_id, work_order_id, work_orders!inner(id, vehicle_id, kms_at_service, end_time, created_at)')
+      .eq('work_orders.vehicle_id', hVehicle.id)
+      .not('service_rule_id', 'is', null);
+    hLast = {}; hOnJob = new Set();
+    (data || []).forEach(r => {
+      if (String(r.work_order_id) === String(workOrderId)) { hOnJob.add(r.service_rule_id); return; }
+      const w = r.work_orders; const date = w.end_time ?? w.created_at;
+      const prev = hLast[r.service_rule_id];
+      const better = !prev || (w.kms_at_service ?? -1) > (prev.km ?? -1) || ((w.kms_at_service ?? -1) === (prev.km ?? -1) && date > prev.date);
+      if (better) hLast[r.service_rule_id] = { km: w.kms_at_service, date };
+    });
+    renderSuggestions();
+  }
+
+  function renderSuggestions() {
+    const body = document.getElementById('hSuggBody');
+    const kmRaw = document.getElementById('kmsAtService').value;
+    const curKm = kmRaw ? parseInt(kmRaw, 10) : null;
+    document.getElementById('hKmNote').textContent = curKm != null ? `at ${curKm.toLocaleString()} km` : '(enter the odometer above for km-based checks)';
+    if (!hRules.length) { body.innerHTML = '<tr><td colspan="6" style="color:var(--ink-soft)">No service intervals yet. Add them in Settings → Service intervals.</td></tr>'; return; }
+    const order = { due: 0, soon: 1, none: 2, ok: 3, on: 4 };
+    const rows = hRules.map(rule => {
+      const st = hOnJob.has(rule.id) ? { code: 'on', text: 'On this job' } : ruleStatus(rule, hLast[rule.id], curKm, new Date());
+      return { rule, st };
+    }).sort((a, b) => order[a.st.code] - order[b.st.code]);
+
+    const partOpts = sel => '<option value="">None (custom item)</option>' + partsCache.map(p =>
+      `<option value="${p.id}" ${sel && sel.id == p.id ? 'selected' : ''}>${esc(p.part_name)} (${p.quantity} in stock)</option>`).join('');
+
+    body.innerHTML = rows.map(({ rule, st }) => {
+      const part = pickPart(rule, hSheet, partsCache);
+      const price = part ? part.sell_price : (rule.default_price ?? '');
+      const desc = itemDescription(rule, hSheet);
+      const sub = [rule.interval_km ? `every ${rule.interval_km.toLocaleString()} km` : '', rule.interval_months ? `${rule.interval_months} months` : ''].filter(Boolean).join(' or ');
+      const disabled = st.code === 'on' ? 'disabled' : '';
+      const checked = (st.code === 'due' || st.code === 'soon') ? 'checked' : '';
+      return `<tr data-rule="${rule.id}">
+        <td><input type="checkbox" class="pick" ${checked} ${disabled} style="width:auto;margin:0" /></td>
+        <td><div class="sugg-name"><input class="desc" value="${esc(desc)}" ${disabled} /></div><div class="sugg-sub">${esc(sub)}${rule.notes ? ' · ' + esc(rule.notes) : ''}</div></td>
+        <td><span class="badge ${st.code}">${esc(st.text)}</span></td>
+        <td><select class="part" ${disabled}>${partOpts(part)}</select></td>
+        <td class="num"><input class="qty" type="number" min="1" step="1" value="${defaultQty(rule, hSheet)}" ${disabled} /></td>
+        <td class="num"><input class="price" type="number" step="0.01" value="${esc(price)}" ${disabled} /></td>
+      </tr>`;
+    }).join('');
+
+    body.querySelectorAll('select.part').forEach(sel => sel.addEventListener('change', () => {
+      const p = partsCache.find(x => x.id == sel.value);
+      if (p) sel.closest('tr').querySelector('input.price').value = p.sell_price;
+    }));
+  }
+
+  async function addTickedToJob() {
+    const rows = [...document.querySelectorAll('#hSuggBody tr[data-rule]')].filter(tr => tr.querySelector('input.pick')?.checked);
+    if (!rows.length) { hMsg('hAddMsg', 'Tick at least one item first.', false); return; }
+    const btn = document.getElementById('hAddBtn'); btn.disabled = true;
+    let added = 0;
+    for (const tr of rows) {
+      const rule = hRules.find(r => r.id == tr.dataset.rule);
+      const part = partsCache.find(p => p.id == tr.querySelector('select.part').value) ?? null;
+      const qty = parseInt(tr.querySelector('input.qty').value, 10) || 1;
+      const price = parseFloat(tr.querySelector('input.price').value) || 0;
+      const desc = tr.querySelector('input.desc').value.trim() || rule.name;
+      const payload = { work_order_id: workOrderId, service_rule_id: rule.id, item_description: desc, quantity: qty,
+        unit_price: price, unit_cost: part ? part.cost_price : 0, subtotal: price * qty, part_id: part ? part.id : null };
+      const { error } = await supabase.from('work_order_items').insert(payload);
+      if (error) { btn.disabled = false; hMsg('hAddMsg', `Added ${added}, then couldn't add "${desc}": ${error.message}`, false); await loadPartsDropdown(); await loadItems(); return; }
+      if (part) {
+        await supabase.from('parts_inventory').update({ quantity: part.quantity - qty }).eq('id', part.id);
+        part.quantity -= qty;
+      }
+      added++;
+    }
+    btn.disabled = false;
+    await loadPartsDropdown();
+    await loadItems();
+    hMsg('hAddMsg', `Added ${added} item${added === 1 ? '' : 's'} to the job.`, true);
   }
 </script>
 
