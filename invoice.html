@@ -111,7 +111,8 @@
     body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .topbar, #loginScreen, .no-print{display:none !important;}
     #wrap{display:block !important;max-width:none;margin:0;padding:0;}
-    .sheet{box-shadow:none;border:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    /* Margins live on the sheet itself, so they survive any print-dialog 'Margins: None' setting */
+    .sheet{box-shadow:none;border:none;padding:16mm 15mm 14mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .sheet .sv{display:none !important;}
     .sheet .pv{display:inline !important;}
     .sheet td .pv, .sheet .docnum td .pv{display:inline !important;}
@@ -119,7 +120,7 @@
     #recsPrint{display:block !important;}
     .notes-box.empty{display:none !important;}
     .box, table.items tr, .total-row, .two-col{break-inside:avoid;}
-    @page{size:A4;margin:14mm;}
+    @page{size:A4;margin:0;}
   }
   @media (max-width:640px){
     .sheet{padding:24px 18px;}
