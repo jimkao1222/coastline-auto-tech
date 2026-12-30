@@ -213,7 +213,7 @@
 
     const today = new Date();
     const validTill = new Date();
-    validTill.setDate(validTill.getDate() + 30);
+    const dom = validTill.getDate(); validTill.setDate(1); validTill.setMonth(validTill.getMonth() + 1); validTill.setDate(Math.min(dom, new Date(validTill.getFullYear(), validTill.getMonth() + 1, 0).getDate())); // exactly one month, clamped to month end
     document.getElementById('quoteDate').valueAsDate = today;
     document.getElementById('validUntil').valueAsDate = validTill;
 
