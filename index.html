@@ -330,7 +330,7 @@
 <section class="hero">
   <p class="eyebrow">Book a service</p>
   <h1>Get your car booked in.</h1>
-  <p class="sub" style="color:var(--orange-dark);font-weight:600;margin-bottom:6px">Jin K · 0403 859 247 · Mon–Fri 8:00am–4:00pm</p>
+  <p class="sub" style="color:var(--orange-dark);font-weight:600;margin-bottom:6px">Jin K · 0403 859 247 · Mon–Fri from 4:00pm · Weekends 10am–2pm</p>
   <p class="sub">One mechanic, straight answers, no surprises. Fill in the docket below and we'll call to confirm your slot.</p>
 </section>
 
@@ -407,11 +407,8 @@
           <label>Time
             <select required name="appointment_time" id="apptTime">
               <option value="" disabled selected>Choose a time…</option>
-              <option value="08:00">08:00</option>
-              <option value="10:00">10:00</option>
-              <option value="12:00">12:00</option>
-              <option value="14:00">14:00</option>
               <option value="16:00">16:00</option>
+              <option value="18:00">18:00</option>
             </select>
           </label>
         </div>
@@ -452,8 +449,8 @@
   const today = new Date().toISOString().split('T')[0];
   apptDate.setAttribute('min', today);
 
-  const WEEKDAY_SLOTS = ['08:00','10:00','12:00','14:00','16:00'];
-  const WEEKEND_SLOTS = ['10:00','12:00'];
+  const WEEKDAY_SLOTS = ['16:00','18:00'];
+  const WEEKEND_SLOTS = ['10:00','12:00','14:00'];
 
   function buildTimeOptions(slots) {
     apptTime.innerHTML = '<option value="" disabled selected>Choose a time…</option>' +
@@ -622,7 +619,7 @@
 
   // ===== FAQ chat widget =====
   const FAQS = [
-    { q: "What are your opening hours?", a: "Monday to Friday, 8:00am – 4:00pm. Closed weekends, though limited weekend slots (10am & 12pm) may be available for booking." },
+    { q: "What are your opening hours?", a: "Weekdays: bookings at 4:00pm and 6:00pm (no daytime appointments). Weekends: 10am, 12pm and 2pm. All by appointment — book online and we'll call to confirm." },
     { q: "How do I book a service?", a: "Just fill in the booking form above with your name, vehicle details and preferred time — we'll call to confirm your slot." },
     { q: "Where are you located?", a: "Robina, Gold Coast, QLD." },
     { q: "What services do you offer?", a: "General service, diagnostics, and AC regas. Not sure exactly what you need? Choose \"Not sure\" and describe the issue — we'll figure it out." },
